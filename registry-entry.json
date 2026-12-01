@@ -1,0 +1,11 @@
+{
+  "package": "magpie-croli",
+  "name": "Croli 免费模型 Croli Free Models",
+  "providers": [
+    "croli"
+  ],
+  "summary": {
+    "en": "Croli in magpie: device signing for the free models, sign-in renewed automatically, plus credits, daily check-in and invite links. Model calls work once Croli has been signed in on this machine.",
+    "zh": "Croli 供应商：免费模型走设备签名，登录态自动续期；积分、每日签到、邀请链接都在。本机登录过 Croli 客户端后即可直接调用模型。"
+  }
+}
