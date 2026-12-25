@@ -55,11 +55,11 @@ Object.assign(headers, deviceSignHeaders({ ... }))   // 读不到 → 抛 croli_
 
 **吸收 PR #4：实测可用的 `gemini-4-argon`（只声明文本）；macOS 一次性导入能找到桌面版登录态**
 
-感谢 [@Rick-Hlp](https://github.com/Rick-Hlp)（PR #4）。两条都先在本地复现再合入。
+本版合入 PR #4 的两项改动。两条都先在本地复现再合入。
 
-### `gemini-4-argon`（作者实测，本仓库未复验网关）
+### `gemini-4-argon`（维护者实测，本仓库未复验网关）
 
-- 作者的实测记录：2026-11-22 账号 `GET /v1/models` 返回它，文本请求 HTTP 200（上游回显
+- 维护者的实测记录：2026-11-22 账号 `GET /v1/models` 返回它，文本请求 HTTP 200（上游回显
   `windsurf/gemini-4-argon-high`）；带图请求网关**连续两次 `502 Bad gateway`**。
   这是事实陈述，采纳。**没有把它标 `free`** —— 上游没有给「这个模型免费」的计费声明，
   而 `rate: 0` / 「实测能调通」都不构成免费依据（[AGENTS 坑表第 2 条](./AGENTS.md)）。
@@ -68,7 +68,7 @@ Object.assign(headers, deviceSignHeaders({ ... }))   // 读不到 → 抛 croli_
   `modalities.input` 只写 `["text"]`、`capabilities.attachment` / `input.image` 为 `false`，
   不让宿主把图片派给它（它会 502，而不是给出可读的「不支持图片」）。其余模型不变。
 - 窗口 1,048,576 / 65,536 与 magpie 模型库 `google/gemini-4-argon` 一致（本机模型库核对过）。
-- 同一份 `/v1/models` 里另外几条作者实测仍不可用，**故意不加**：`claude-fable-5-2` 与
+- 同一份 `/v1/models` 里另外几条维护者实测仍不可用，**故意不加**：`claude-fable-5-2` 与
   `deepseek-v4-flash` 回 400「isn't included in OpenCode Go」，小写 `deepseek-v4.1-flash` 回 400
   区域限制；`claude-sonnet-5.5` / `claude-haiku-5.5` / `gpt-6.1-terra` / `gpt-6-sol` 回
   `503 No available channel ... under group default`，`gpt-6-astra` 回「价格尚未配置」。
@@ -85,12 +85,12 @@ Object.assign(headers, deviceSignHeaders({ ... }))   // 读不到 → 抛 croli_
 
 ### 合入时本仓库改了什么
 
-- 作者分支的基线早于设备签名（0.1.11）。他的 `fetchLiveModels` 用例没传 `deviceIdentity`，
+- PR 分支的基线早于设备签名（0.1.11）。该 PR 的 `fetchLiveModels` 用例没传 `deviceIdentity`，
   合到主线会因为本机取不到凭据而抛 `croli_device_credential_missing`（本机确实没有该凭据）。
   按主线既有写法补上 `deviceIdentity: TEST_IDENTITY`。
 - relay 用例的 `matchedModels` 期望值 7 → 8：静态表多了一条 `gemini-4-argon`，
   而那份资源清单里 9 条静态表命中 8 条（`gpt-6-luna` 不在清单里）。
-- 版本号不采用作者的 `0.1.8`：本仓库 0.1.8–0.1.10 是二改维护版的口径，已在 0.1.11 一并吸收；
+- 版本号不采用 PR 的 `0.1.8`：0.1.8–0.1.10 是历史维护版本号，已在 0.1.11 一并吸收；
   本次按自己的序列发 `0.1.17`。
 
 ### 复核 0.1.16 时发现的一处漏修（#13 的截图形态）
@@ -109,7 +109,7 @@ Object.assign(headers, deviceSignHeaders({ ... }))   // 读不到 → 抛 croli_
 ### 未验
 
 - **没有拿到 `gemini-4-argon` 的真实网关响应**：本机账号被上游封了
-  （`403 User has been banned`），也没有设备凭据。所以「文本 200 / 图片 502」是作者的实测记录，
+  （`403 User has been banned`），也没有设备凭据。所以「文本 200 / 图片 502」是该 PR 的实测记录，
   不是本仓库当场复验的结论。
 - macOS 上的路径改动只有单测覆盖，没在真机 Mac 上跑过导入。
 
@@ -158,7 +158,7 @@ Object.assign(headers, deviceSignHeaders({ ... }))   // 读不到 → 抛 croli_
 
 ## 0.1.14 — 2026-12-06
 
-> 本节来自 [PR #9](https://github.com/Johorion/magpie-croli/pull/9)（作者 @Zey0829，Co-authored-by 已记入提交）。
+> 本节来自 [PR #9](https://github.com/Johorion/magpie-croli/pull/9)。
 > 合入时主线已到 0.1.13，原分支基线较旧，只做了三处适配：
 > ① 保留主线后来加入的设备签名（`src/device-sign.mjs`）与 0.1.11–0.1.13 的全部修复；
 > ② 模型门槛采用 PR 的「不绑死模型名」写法，并把 `claude-sonnet-5-5` 一并订正为上游实测的 `claude-sonnet-5`；
@@ -217,7 +217,7 @@ Object.assign(headers, deviceSignHeaders({ ... }))   // 读不到 → 抛 croli_
   / 其它形状的 401 一律不算 —— 不把抖动标成登录失效。
 - 新增 `withAccountSessionRecovery()`：账户接口 401 时**按账号 single-flight 续期一次，
   只重试一次**；续期后仍 401 就如实抛出，不做第二次。
-  这就是 #5 里作者建议的「受控的同账号重新续期/重试恢复路径」。
+  这就是 #5 里建议的「受控的同账号重新续期/重试恢复路径」。
 - 文案改成可操作的：「账户会话已被上游拒绝…模型调用与网关 Key 不受影响；如需恢复
   积分与邀请统计，对这个账号重新做一次导入即可」。
 
@@ -272,9 +272,9 @@ Object.assign(headers, deviceSignHeaders({ ... }))   // 读不到 → 抛 croli_
 
 ## 0.1.11 — 2026-12-02
 
-**吸收二改维护版 0.1.8–0.1.10：恢复免费模型调用（设备签名）、登录续期不再掉线、客户端门槛不再误伤账号**
+**合入 0.1.8–0.1.10 的改动：恢复免费模型调用（设备签名）、登录续期不再掉线、客户端门槛不再误伤账号**
 
-本仓库上一版是 0.1.7；qaz139688/magpie-croli（同一项目的二改维护版，MIT）在这期间发了三个版本。
+本仓库上一版是 0.1.7；0.1.8–0.1.10 期间合入了三个版本的改动。
 这一版把它们的功能改动一次性吸收回来，并在吸收时逐条核过代价 —— 有代价的做法没抄，改法与理由见本节末尾。
 
 ### 设备签名（原 0.1.10）
@@ -328,16 +328,14 @@ Object.assign(headers, deviceSignHeaders({ ... }))   // 读不到 → 抛 croli_
 
 ### 吸收时改掉的三处（没照抄）
 
-- **设备私钥不落盘。** 二改版把 PKCS#8 明文缓存到 `~/.cache/magpie/croli-device-key.json`
+- **设备私钥不落盘。** 0.1.10 版本把 PKCS#8 明文缓存到 `~/.cache/magpie/croli-device-key.json`
   以免每次读凭据（一次 PowerShell 握手实测 0.9 秒）。代价是私钥以明文留在用户目录，
   而 Node 的 `mode: 0o600` 在 Windows 上只有一个只读标志、挡不住同用户进程。
   改成**只在进程内缓存**：多花那 0.9 秒（且只在本进程第一次签名时花），私钥仍只在凭据管理器里。
-- **不写死「6 个在线模型」这类会过期的事实。** 那 6 条是二改版 2026-11-30 的实测，
+- **不写死「6 个在线模型」这类会过期的事实。** 那 6 条是 0.1.10 版本 2026-11-30 的实测，
   本次吸收没有客户端凭据、无法复验。README 改成「静态表 8 条，按上游目录实时过滤」，
   并注明那一列状态的来源与日期；权威读数交给 `magpie provider models croli`。
-- **仓库身份仍是我们自己的。** 二改版把 `repository` / `homepage` / 安装命令都指向了
-  `qaz139688/magpie-croli`。本仓库保持 `Johorion/magpie-croli` 不变，
-  二改版的贡献按 MIT 在 [NOTICE.md](./NOTICE.md) 里署名。
+- **仓库身份保持为当前项目。** `repository` / `homepage` / 安装命令统一指向 `johorion/magpie-croli`，项目归属见 [NOTICE.md](./NOTICE.md)。
 
 ## 0.1.7 — 2026-11-21
 

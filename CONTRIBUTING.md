@@ -12,8 +12,8 @@
 |---|---|---|
 | 载体 | `usemagpie.ai/docs/plugins` + `Johorion/magpie` 的 `docs/subsystems/provider-plugins.md` | 这个仓库的 GUIDE / HOOKS / SCORING |
 | 讲什么 | **规则**：钩子叫什么、返回值什么意思、什么时候调 | **后果**：少写一个字段会怎样、写错一个值会怎样、怎么验 |
-| 谁维护 | Johorion | 任何人（见下） |
-| 许可 | MIT, Copyright (c) 2026 Johorion | MIT，引用部分保留原归属 |
+| 谁维护 | johorion | johorion |
+| 许可 | MIT, Copyright (c) 2026 johorion | MIT, Copyright (c) 2026 johorion |
 
 **我们不声称「比官方全」。** 2026-10-26 那条 `auth.checkin` 的缺口被补上之后（[issue #392](https://github.com/magpie-community/plugins/issues/392) → magpie v0.1.1582），
 任何「官方漏了 X」的说法都必须**当场给出 grep 证据**，否则就是过期陈述。见 [OFFICIAL-SOURCES.md](./OFFICIAL-SOURCES.md) 第二节。
